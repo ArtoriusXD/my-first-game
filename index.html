@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Космический сборщик</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #0b0c10;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            flex-direction: column;
+        }
+        #gameContainer {
+            position: relative;
+            width: 400px;
+            height: 600px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 2px solid #1f2833;
+        }
+        canvas {
+            display: block;
+            background-color: #111;
+        }
+        .ui-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10;
+        }
+        .hidden { display: none; }
+        h1 { font-size: 24px; color: #66fcf1; margin-bottom: 10px; }
+        p { font-size: 16px; margin: 5px 0; }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #66fcf1;
+            color: #0b0c10;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #45a29e; }
+        #hud {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 5;
+            pointer-events: none;
+        }
+        .combo { color: #f1c40f; }
+        .shield { color: #3498db; }
+    </style>
+</head>
+<body>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        
+        <div id="hud">
+            <span>Очки: <span id="scoreDisplay">0</span></span>
+            <span>Жизни: <span id="livesDisplay">3</span></span>
+        </div>
+
+        <!-- Стартовый экран -->
+        <div id="startScreen" class="ui-overlay">
+            <h1>Космический сборщик</h1>
+            <p>Управление: ← → или A D</p>
+            <p>⭐ Звезды = +10 очков</p>
+            <p>☄️ Метеориты = -1 жизнь</p>
+            <p>🛡️ Щит = неуязвимость (PRO)</p>
+            <button id="startBtn">Начать игру</button>
+        </div>
+
+        <!-- Экран Game Over -->
+        <div id="gameOverScreen" class="ui-overlay hidden">
+            <h1>Game Over</h1>
+            <p>Ваш счет: <span id="finalScore">0</span></p>
+            <p>Максимальное комбо: <span id="maxCombo">0</span></p>
+            <button id="restartBtn">Играть снова</button>
+        </div>
+    </div>
+
+    <script>
+        // --- ЭТАП 4: СОСТОЯНИЕ ИГРЫ (Переменные) ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let score = 0;           // Текущие очки
+        let lives = 3;           // Количество жизней
+        let combo = 0;           // Текущее комбо (Pro)
+        let maxCombo = 0;        // Максимальное комбо за игру (Pro)
+        let shieldTime = 0;      // Время действия щита в кадрах (Pro)
+        let gameRunning = false; // Флаг состояния игры
+        let objects = [];        // Массив падающих объектов
+        let frameCount = 0;      // Счетчик кадров для спавна
+
+        // Игрок
+        const player = {
+            x: 180,
+            y: 550,
+            width: 40,
+            height: 40,
+            speed: 5,
+            moveLeft: false,
+            moveRight: false
+        };
+
+        // UI элементы
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const finalScore = document.getElementById('finalScore');
+        const maxComboDisplay = document.getElementById('maxCombo');
+
+        // --- ЭТАП 6: СОБЫТИЯ ---
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = false;
+        });
+
+        // --- ЭТАП 7: ФУНКЦИИ ---
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            resetState();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function restartGame() {
+            gameOverScreen.classList.add('hidden');
+            resetState();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function resetState() {
+            score = 0;
+            lives = 3;
+            combo = 0;
+            maxCombo = 0;
+            shieldTime = 0;
+            objects = [];
+            frameCount = 0;
+            player.x = 180;
+            updateUI();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            finalScore.textContent = score;
+            maxComboDisplay.textContent = maxCombo;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function updateUI() {
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+        }
+
+        // Спавн объектов
+        function spawnObject() {
+            // Шансы выпадения
+            let rand = Math.random();
+            let type = 'star';
+            if (rand > 0.85) type = 'shield'; // 15% шанс щита
+            else if (rand > 0.5) type = 'meteor'; // 35% шанс метеорита
+
+            let obj = {
+                x: Math.random() * (canvas.width - 30),
+                y: -30,
+                width: 30,
+                height: 30,
+                speed: 2 + Math.random() * 2 + (score / 100), // Ускорение со временем
+                type: type
+            };
+            objects.push(obj);
+        }
+
+        // Движение игрока
+        function movePlayer() {
+            if (player.moveLeft && player.x > 0) player.x -= player.speed;
+            if (player.moveRight && player.x < canvas.width - player.width) player.x += player.speed;
+        }
+
+        // Проверка столкновений (Условия)
+        function checkCollisions() {
+            for (let i = objects.length - 1; i >= 0; i--) {
+                let obj = objects[i];
+                
+                // Условие столкновения (AABB)
+                if (player.x < obj.x + obj.width &&
+                    player.x + player.width > obj.x &&
+                    player.y < obj.y + obj.height &&
+                    player.y + player.height > obj.y) {
+                    
+                    // --- ЭТАП 5: УСЛОВИЯ И ИЗМЕНЕНИЕ СОСТОЯНИЯ ---
+                    if (obj.type === 'star') {
+                        score += 10 * (1 + Math.floor(combo / 5)); // Комбо множитель
+                        combo++;
+                        if (combo > maxCombo) maxCombo = combo;
+                    } 
+                    else if (obj.type === 'meteor') {
+                        if (shieldTime > 0) {
+                            shieldTime = 0; // Щит поглощает удар
+                        } else {
+                            lives--;
+                            combo = 0; // Сброс комбо при ударе
+                            if (lives <= 0) {
+                                gameOver();
+                                return;
+                            }
+                        }
+                    }
+                    else if (obj.type === 'shield') {
+                        shieldTime = 180; // 3 секунды (при 60 fps)
+                    }
+                    
+                    objects.splice(i, 1); // Удаляем объект после столкновения
+                    updateUI();
+                }
+            }
+        }
+
+        // Отрисовка
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем игрока
+            ctx.fillStyle = shieldTime > 0 ? '#3498db' : '#66fcf1';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Рисуем объекты
+            objects.forEach(obj => {
+                if (obj.type === 'star') ctx.fillStyle = '#f1c40f';
+                else if (obj.type === 'meteor') ctx.fillStyle = '#e74c3c';
+                else if (obj.type === 'shield') ctx.fillStyle = '#3498db';
+                
+                ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+                obj.y += obj.speed;
+            });
+
+            // Удаляем объекты, ушедшие за экран
+            for (let i = objects.length - 1; i >= 0; i--) {
+                if (objects[i].y > canvas.height) {
+                    if (objects[i].type === 'star') combo = 0; // Промах по звезде сбрасывает комбо
+                    objects.splice(i, 1);
+                }
+            }
+        }
+
+        // Главный игровой цикл
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            frameCount++;
+            if (frameCount % 40 === 0) spawnObject(); // Спавн каждые 40 кадров
+
+            if (shieldTime > 0) shieldTime--;
+
+            movePlayer();
+            checkCollisions();
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
+    </script>
+</body>
+</html>
