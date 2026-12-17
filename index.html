@@ -3,832 +3,298 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Артур Прошутинский - AI-разработчик | Портфолио</title>
+    <title>Космический сборщик</title>
     <style>
-        * {
+        body {
             margin: 0;
             padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --bg-primary: #0a0e1a;
-            --bg-secondary: #111827;
-            --bg-card: #1f2937;
-            --text-primary: #f9fafb;
-            --text-secondary: #9ca3af;
-            --accent: #6ee7b7;
-            --accent-hover: #34d399;
-            --border: #374151;
-        }
-
-        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #0b0c10;
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: var(--bg-primary);
-            color: var(--text-primary);
-            line-height: 1.6;
-            overflow-x: hidden;
+            color: white;
+            flex-direction: column;
         }
-
-        /* Навигация */
-        nav {
-            position: fixed;
-            top: 0;
-            width: 100%;
-            background: rgba(10, 14, 26, 0.95);
-            backdrop-filter: blur(10px);
-            z-index: 1000;
-            padding: 1rem 2rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .nav-container {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            font-size: 1.5rem;
-            font-weight: bold;
-            color: var(--accent);
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 2rem;
-            list-style: none;
-        }
-
-        .nav-links a {
-            color: var(--text-primary);
-            text-decoration: none;
-            transition: color 0.3s;
-        }
-
-        .nav-links a:hover {
-            color: var(--accent);
-        }
-
-        /* Главный экран */
-        .hero {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            text-align: center;
-            padding: 2rem;
+        #gameContainer {
             position: relative;
+            width: 400px;
+            height: 600px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+            border: 2px solid #1f2833;
         }
-
-        .hero-content {
-            max-width: 800px;
+        canvas {
+            display: block;
+            background-color: #111;
         }
-
-        .avatar {
-            width: 200px;
-            height: 200px;
-            border-radius: 50%;
-            border: 4px solid var(--accent);
-            margin-bottom: 2rem;
-            object-fit: cover;
-        }
-
-        .hero h1 {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            background: linear-gradient(135deg, var(--accent), #3b82f6);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .hero .subtitle {
-            font-size: 1.5rem;
-            color: var(--text-secondary);
-            margin-bottom: 1.5rem;
-        }
-
-        .hero .description {
-            font-size: 1.1rem;
-            color: var(--text-secondary);
-            margin-bottom: 2rem;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 1rem 2rem;
-            background: var(--accent);
-            color: var(--bg-primary);
-            text-decoration: none;
-            border-radius: 50px;
-            font-weight: bold;
-            transition: all 0.3s;
-            border: none;
-            cursor: pointer;
-        }
-
-        .btn:hover {
-            background: var(--accent-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 10px 20px rgba(110, 231, 183, 0.3);
-        }
-
-        /* Секции */
-        section {
-            padding: 5rem 2rem;
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-
-        h2 {
-            font-size: 2.5rem;
-            margin-bottom: 3rem;
-            text-align: center;
-            color: var(--accent);
-        }
-
-        /* Обо мне */
-        .about-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 2rem;
-        }
-
-        .about-card {
-            background: var(--bg-card);
-            padding: 2rem;
-            border-radius: 15px;
-            border: 1px solid var(--border);
-            transition: transform 0.3s;
-        }
-
-        .about-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .about-card .icon {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .about-card h3 {
-            margin-bottom: 1rem;
-            color: var(--accent);
-        }
-
-        /* Навыки */
-        .skills-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .skill-card {
-            background: var(--bg-card);
-            padding: 1.5rem;
-            border-radius: 10px;
-            text-align: center;
-            border: 1px solid var(--border);
-        }
-
-        .skill-card .skill-icon {
-            font-size: 2rem;
-            margin-bottom: 0.5rem;
-        }
-
-        /* Проекты */
-        .projects-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 2rem;
-        }
-
-        .project-card {
-            background: var(--bg-card);
-            border-radius: 15px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            transition: transform 0.3s;
-        }
-
-        .project-card:hover {
-            transform: translateY(-10px);
-        }
-
-        .project-image {
-            width: 100%;
-            height: 200px;
-            background: var(--bg-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-secondary);
-            font-size: 0.9rem;
-        }
-
-        .project-content {
-            padding: 1.5rem;
-        }
-
-        .project-content h3 {
-            margin-bottom: 1rem;
-            color: var(--accent);
-        }
-
-        .project-content p {
-            color: var(--text-secondary);
-            margin-bottom: 1rem;
-        }
-
-        .tech-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .tech-tag {
-            background: var(--bg-secondary);
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            color: var(--accent);
-        }
-
-        .project-links {
-            display: flex;
-            gap: 1rem;
-            margin-top: 1rem;
-        }
-
-        .project-links a {
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 0.9rem;
-        }
-
-        .project-links a:hover {
-            text-decoration: underline;
-        }
-
-        /* Путь */
-        .timeline {
-            position: relative;
-            padding-left: 2rem;
-        }
-
-        .timeline::before {
-            content: '';
+        .ui-overlay {
             position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
-            width: 2px;
-            background: var(--accent);
-        }
-
-        .timeline-item {
-            position: relative;
-            margin-bottom: 2rem;
-            padding-left: 2rem;
-        }
-
-        .timeline-item::before {
-            content: '';
-            position: absolute;
-            left: -2rem;
-            top: 0.5rem;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: var(--accent);
-            border: 3px solid var(--bg-primary);
-        }
-
-        .timeline-item h3 {
-            color: var(--accent);
-            margin-bottom: 0.5rem;
-        }
-
-        .timeline-item .status {
-            display: inline-block;
-            padding: 0.2rem 0.8rem;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            margin-top: 0.5rem;
-        }
-
-        .status.done {
-            background: #10b981;
-            color: white;
-        }
-
-        .status.progress {
-            background: #f59e0b;
-            color: white;
-        }
-
-        .status.goal {
-            background: #6b7280;
-            color: white;
-        }
-
-        /* Цели */
-        .goals-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 2rem;
-        }
-
-        .goal-card {
-            background: var(--bg-card);
-            padding: 2rem;
-            border-radius: 15px;
-            border: 1px solid var(--border);
-        }
-
-        .goal-card .icon {
-            font-size: 2.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .goal-card h3 {
-            color: var(--accent);
-            margin-bottom: 1rem;
-        }
-
-        /* Контакты */
-        .contacts {
-            text-align: center;
-        }
-
-        .social-links {
-            display: flex;
-            justify-content: center;
-            gap: 2rem;
-            margin-top: 2rem;
-        }
-
-        .social-links a {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--accent);
-            text-decoration: none;
-            font-size: 1.1rem;
-            transition: transform 0.3s;
-        }
-
-        .social-links a:hover {
-            transform: translateY(-3px);
-        }
-
-        /* Футер */
-        footer {
-            text-align: center;
-            padding: 2rem;
-            border-top: 1px solid var(--border);
-            color: var(--text-secondary);
-        }
-
-        /* Адаптивность */
-        @media (max-width: 768px) {
-            .nav-links {
-                display: none;
-            }
-
-            .hero h1 {
-                font-size: 2rem;
-            }
-
-            .hero .subtitle {
-                font-size: 1.2rem;
-            }
-
-            h2 {
-                font-size: 2rem;
-            }
-
-            .projects-grid {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Эффект дождя (пасхалка) */
-        .rain {
-            position: fixed;
             top: 0;
             left: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
-            z-index: 9999;
-            display: none;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10;
         }
-
-        .rain.active {
-            display: block;
+        .hidden { display: none; }
+        h1 { font-size: 24px; color: #66fcf1; margin-bottom: 10px; }
+        p { font-size: 16px; margin: 5px 0; }
+        button {
+            padding: 10px 20px;
+            font-size: 18px;
+            background-color: #66fcf1;
+            color: #0b0c10;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+            font-weight: bold;
+            border-radius: 5px;
+            transition: 0.2s;
         }
-
-        .raindrop {
+        button:hover { background-color: #45a29e; }
+        #hud {
             position: absolute;
-            width: 2px;
-            height: 15px;
-            background: rgba(110, 231, 183, 0.3);
-            animation: fall linear infinite;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 16px;
+            font-weight: bold;
+            z-index: 5;
+            pointer-events: none;
         }
-
-        @keyframes fall {
-            to {
-                transform: translateY(100vh);
-            }
-        }
+        .combo { color: #f1c40f; }
+        .shield { color: #3498db; }
     </style>
 </head>
 <body>
-    <!-- Навигация -->
-    <nav>
-        <div class="nav-container">
-            <div class="logo">Артур.</div>
-            <ul class="nav-links">
-                <li><a href="#about">Обо мне</a></li>
-                <li><a href="#skills">Навыки</a></li>
-                <li><a href="#projects">Проекты</a></li>
-                <li><a href="#path">Путь</a></li>
-                <li><a href="#goals">Цели</a></li>
-                <li><a href="#contacts">Контакты</a></li>
-            </ul>
+
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="400" height="600"></canvas>
+        
+        <div id="hud">
+            <span>Очки: <span id="scoreDisplay">0</span></span>
+            <span>Жизни: <span id="livesDisplay">3</span></span>
         </div>
-    </nav>
 
-    <!-- Главный экран -->
-    <section class="hero">
-        <div class="hero-content">
-            <img src="images/avatar.jpg" alt="Артур Прошутинский" class="avatar" onerror="this.style.display='none'">
-            <h1>Артур Прошутинский</h1>
-            <p class="subtitle">Начинающий AI-разработчик</p>
-            <p class="description">
-                Студент Ставропольского Государственного Аграрного Университета. 
-                Увлечён искусственным интеллектом и стремлюсь освоить современные модели и инструменты, 
-                чтобы стать профессионалом в этой сфере и научить других программировать.
-            </p>
-            <a href="#projects" class="btn">Мои проекты</a>
+        <!-- Стартовый экран -->
+        <div id="startScreen" class="ui-overlay">
+            <h1>Космический сборщик</h1>
+            <p>Управление: ← → или A D</p>
+            <p>⭐ Звезды = +10 очков</p>
+            <p>☄️ Метеориты = -1 жизнь</p>
+            <p>🛡️ Щит = неуязвимость (PRO)</p>
+            <button id="startBtn">Начать игру</button>
         </div>
-    </section>
 
-    <!-- Обо мне -->
-    <section id="about">
-        <h2>Обо мне</h2>
-        <div class="about-grid">
-            <div class="about-card">
-                <div class="icon">🎓</div>
-                <h3>Учёба</h3>
-                <p>Стремлюсь добиться успеха в сфере AI и развиваться каждый день. Постоянно изучаю новые технологии и подходы.</p>
-            </div>
-            <div class="about-card">
-                <div class="icon">💪</div>
-                <h3>Спорт</h3>
-                <p>Регулярно хожу в спортзал и занимаюсь силовыми упражнениями. Верю, что здоровое тело — залог продуктивной работы.</p>
-            </div>
-            <div class="about-card">
-                <div class="icon">🎮</div>
-                <h3>Игры</h3>
-                <p>Люблю визуальные новеллы, MMO RPG и MOBA. Игры помогают расслабиться и развивают стратегическое мышление.</p>
-            </div>
-            <div class="about-card">
-                <div class="icon">🎬</div>
-                <h3>Сериалы</h3>
-                <p>Предпочитаю психологические триллеры, криминал и драму. Нравится анализировать характеры персонажей.</p>
-            </div>
-            <div class="about-card">
-                <div class="icon">📚</div>
-                <h3>Книги</h3>
-                <p>Читаю литературу по психологии. Это помогает лучше понимать людей и себя.</p>
-            </div>
+        <!-- Экран Game Over -->
+        <div id="gameOverScreen" class="ui-overlay hidden">
+            <h1>Game Over</h1>
+            <p>Ваш счет: <span id="finalScore">0</span></p>
+            <p>Максимальное комбо: <span id="maxCombo">0</span></p>
+            <button id="restartBtn">Играть снова</button>
         </div>
-    </section>
-
-    <!-- Навыки -->
-    <section id="skills">
-        <h2>Мои навыки</h2>
-        <div class="skills-grid">
-            <div class="skill-card">
-                <div class="skill-icon">🌐</div>
-                <h3>HTML</h3>
-                <p>Создание структуры сайтов</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">🎨</div>
-                <h3>CSS</h3>
-                <p>Стилизация и адаптивный дизайн</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">⚡</div>
-                <h3>JavaScript</h3>
-                <p>Интерактивность и логика</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">🐍</div>
-                <h3>Python</h3>
-                <p>Backend и автоматизация</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">🤖</div>
-                <h3>AI Tools</h3>
-                <p>Работа с AI-ассистентами</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">📊</div>
-                <h3>API</h3>
-                <p>Интеграция внешних сервисов</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">💾</div>
-                <h3>Git & GitHub</h3>
-                <p>Контроль версий и публикация</p>
-            </div>
-            <div class="skill-card">
-                <div class="skill-icon">📱</div>
-                <h3>Telegram Bot API</h3>
-                <p>Создание ботов</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Проекты -->
-    <section id="projects">
-        <h2>Мои проекты</h2>
-        <div class="projects-grid">
-            <!-- Проект 1 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/01.png" alt="Мой первый сайт" class="project-image">
-                </div>
-                <div class="project-content">
-                    <h3>01. Мой первый сайт</h3>
-                    <p>Персональный одностраничный сайт с переключением тем и эффектом дождя. Мой первый шаг в веб-разработке.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">HTML</span>
-                        <span class="tech-tag">CSS</span>
-                        <span class="tech-tag">JavaScript</span>
-                        <span class="tech-tag">GitHub Pages</span>
-                    </div>
-                    <p><strong>Научился:</strong> формулировать задачи AI, работать с DOM, публиковать сайты</p>
-                    <p><strong>Улучшил сам:</strong> добавил эффект дождя, свои соцсети, адаптивность</p>
-                    <div class="project-links">
-                        <a href="https://artoriusxd.github.io/my-first-site/" target="_blank">🔗 Демо</a>
-                        <a href="https://github.com/ArtoriusXD/my-first-site" target="_blank">💻 Код</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Проект 2 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/02.png" alt="Мой первый сайт" class="project-image">
-                </div>
-                <div class="project-content">
-                    <h3>02. Космический сборщик</h3>
-                    <p>Браузерная аркадная игра. Управляй кораблём, собирай звёзды, избегай метеоритов. Есть система жизней и щитов.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">HTML5 Canvas</span>
-                        <span class="tech-tag">JavaScript</span>
-                        <span class="tech-tag">Game Logic</span>
-                    </div>
-                    <p><strong>Научился:</strong> работать с игровым циклом, обрабатывать события, создавать анимации</p>
-                    <p><strong>Улучшил сам:</strong> добавил систему щитов, комбо, экран Game Over</p>
-                    <div class="project-links">
-                        <a href="#" target="_blank">🔗 Демо</a>
-                        <a href="#" target="_blank">💻 Код</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Проект 3 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/03.png" alt="Мой первый сайт" class="project-image">
-                </div>
-                <div class="project-content">
-                    <h3>03. CyberHabit - Неоновый трекер</h3>
-                    <p>RPG-трекер привычек с системой уровней и опыта. Добавляй задачи, выполняй их, повышай уровень. Данные сохраняются в браузере.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">HTML</span>
-                        <span class="tech-tag">CSS</span>
-                        <span class="tech-tag">JavaScript</span>
-                        <span class="tech-tag">localStorage</span>
-                        <span class="tech-tag">JSON</span>
-                    </div>
-                    <p><strong>Научился:</strong> работать с localStorage, создавать игровую механику, управлять состоянием</p>
-                    <p><strong>Улучшил сам:</strong> добавил фильтрацию задач, неоновый дизайн, систему XP</p>
-                    <div class="project-links">
-                        <a href="#" target="_blank">🔗 Демо</a>
-                        <a href="#" target="_blank">💻 Код</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Проект 4 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/04.png" alt="Мой первый сайт" class="project-image">
-                </div>
-                <div class="project-content">
-                    <h3>04. Telegram Smart Tracker</h3>
-                    <p>Облачный трекер привычек с синхронизацией между Web и Telegram. Добавляй задачи через бота, отмечай выполнение, экспортируй данные для AI-анализа.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Telegram Bot API</span>
-                        <span class="tech-tag">Google Apps Script</span>
-                        <span class="tech-tag">Google Sheets</span>
-                        <span class="tech-tag">Webhooks</span>
-                    </div>
-                    <p><strong>Научился:</strong> работать с API, настраивать webhook, создавать облачные приложения</p>
-                    <p><strong>Улучшил сам:</strong> добавил команду /delete, синхронизацию данных, экспорт для AI</p>
-                    <div class="project-links">
-                        <a href="https://t.me/SmartTracker126bot" target="_blank">🔗 Бот</a>
-                        <a href="#" target="_blank">💻 Код</a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Проект 5 -->
-            <div class="project-card">
-                <div class="project-image">
-                    <img src="images/05.png" alt="Мой первый сайт" class="project-image">
-                </div>
-                <div class="project-content">
-                    <h3>05. MovieMatch</h3>
-                    <p>Сервис подбора фильмов по настроению через TMDB API. Выбирай настроение, компанию, рейтинг — получай рекомендации с постерами и объяснениями.</p>
-                    <div class="tech-tags">
-                        <span class="tech-tag">Python</span>
-                        <span class="tech-tag">Streamlit</span>
-                        <span class="tech-tag">TMDB API</span>
-                        <span class="tech-tag">REST API</span>
-                        <span class="tech-tag">JSON</span>
-                    </div>
-                    <p><strong>Научился:</strong> работать с внешними API, обрабатывать JSON, создавать веб-интерфейсы</p>
-                    <p><strong>Улучшил сам:</strong> добавил фильтр по длительности, кнопку "Удиви меня", объяснение выбора</p>
-                    <div class="project-links">
-                        <a href="#" target="_blank">🔗 Демо</a>
-                        <a href="#" target="_blank">💻 Код</a>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- Путь -->
-    <section id="path">
-        <h2>Мой путь</h2>
-        <div class="timeline">
-            <div class="timeline-item">
-                <h3>🚀 Создал первый сайт с помощью ИИ</h3>
-                <p>Первый шаг — создан персональный сайт с нуля, используя возможности ИИ как помощника.</p>
-                <span class="status done">✓ Выполнено</span>
-            </div>
-            <div class="timeline-item">
-                <h3>🎨 Разобрался в HTML и CSS</h3>
-                <p>Понимаю структуру HTML-документов, умею стилизовать элементы, работать с сетками и адаптивной вёрсткой.</p>
-                <span class="status done">✓ Выполнено</span>
-            </div>
-            <div class="timeline-item">
-                <h3>⚡ Освоил JavaScript</h3>
-                <p>Изучил основы языка, работу с DOM, событиями, localStorage и асинхронностью.</p>
-                <span class="status done">✓ Выполнено</span>
-            </div>
-            <div class="timeline-item">
-                <h3>🐍 Научился работать с Python и API</h3>
-                <p>Создал Telegram-бота и веб-приложение с внешним API. Научился работать с базами данных.</p>
-                <span class="status done">✓ Выполнено</span>
-            </div>
-            <div class="timeline-item">
-                <h3>💻 Создал полноценное портфолио</h3>
-                <p>Собрал все знания в один большой проект: от идеи и дизайна до реализации и публикации.</p>
-                <span class="status done">✓ Выполнено</span>
-            </div>
-            <div class="timeline-item">
-                <h3>🏆 Добиться продвижения в сфере AI</h3>
-                <p>Стать востребованным специалистом в области AI-разработки, создавать продукты, которые меняют жизнь людей к лучшему.</p>
-                <span class="status goal">🎯 Цель</span>
-            </div>
-        </div>
-    </section>
-
-    <!-- Цели -->
-    <section id="goals">
-        <h2>Что я хочу научиться создавать</h2>
-        <div class="goals-grid">
-            <div class="goal-card">
-                <div class="icon">🌐</div>
-                <h3>Современные веб-приложения</h3>
-                <p>Быстрые и удобные веб-приложения с интуитивным интерфейсом и продуманной архитектурой. Изучить React и современные фреймворки.</p>
-            </div>
-            <div class="goal-card">
-                <div class="icon">🤖</div>
-                <h3>AI-ассистент жизни</h3>
-                <p>Приложение, которое оптимизирует жизнь в реальном времени. Не заставляет планировать — само понимает контекст и предлагает действия. Объединяет задачи, календарь, покупки, финансы, привычки и AI в единую систему.</p>
-            </div>
-            <div class="goal-card">
-                <div class="icon">💼</div>
-                <h3>Профессиональное портфолио</h3>
-                <p>Развитие этого сайта до полноценного портфолио с примерами работ, достижениями и реальными проектами. Добавить больше сложных проектов.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- Контакты -->
-    <section id="contacts" class="contacts">
-        <h2>Связаться со мной</h2>
-        <p>Открыт для сотрудничества и новых проектов</p>
-        <div class="social-links">
-            <a href="https://t.me/eiskernn" target="_blank">
-                <span>✈️</span> Telegram
-            </a>
-            <a href="https://vk.com/arthurprosutinskii" target="_blank">
-                <span>💬</span> ВКонтакте
-            </a>
-            <a href="https://github.com/ArtoriusXD" target="_blank">
-                <span>💻</span> GitHub
-            </a>
-        </div>
-    </section>
-
-    <!-- Футер -->
-    <footer>
-        <p>© 2026 Артур Прошутинский · Сделано в дождливый осенний вечер 🌧️</p>
-    </footer>
-
-    <!-- Эффект дождя (пасхалка) -->
-    <div class="rain" id="rain"></div>
+    </div>
 
     <script>
-        // Плавная прокрутка
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
-                if (target) {
-                    target.scrollIntoView({
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
+        // --- ЭТАП 4: СОСТОЯНИЕ ИГРЫ (Переменные) ---
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        let score = 0;           // Текущие очки
+        let lives = 3;           // Количество жизней
+        let combo = 0;           // Текущее комбо (Pro)
+        let maxCombo = 0;        // Максимальное комбо за игру (Pro)
+        let shieldTime = 0;      // Время действия щита в кадрах (Pro)
+        let gameRunning = false; // Флаг состояния игры
+        let objects = [];        // Массив падающих объектов
+        let frameCount = 0;      // Счетчик кадров для спавна
+
+        // Игрок
+        const player = {
+            x: 180,
+            y: 550,
+            width: 40,
+            height: 40,
+            speed: 5,
+            moveLeft: false,
+            moveRight: false
+        };
+
+        // UI элементы
+        const startScreen = document.getElementById('startScreen');
+        const gameOverScreen = document.getElementById('gameOverScreen');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const livesDisplay = document.getElementById('livesDisplay');
+        const finalScore = document.getElementById('finalScore');
+        const maxComboDisplay = document.getElementById('maxCombo');
+
+        // --- ЭТАП 6: СОБЫТИЯ ---
+        document.getElementById('startBtn').addEventListener('click', startGame);
+        document.getElementById('restartBtn').addEventListener('click', restartGame);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = true;
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') player.moveLeft = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') player.moveRight = false;
+        });
+
+        // --- ЭТАП 7: ФУНКЦИИ ---
+
+        function startGame() {
+            startScreen.classList.add('hidden');
+            resetState();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function restartGame() {
+            gameOverScreen.classList.add('hidden');
+            resetState();
+            gameRunning = true;
+            gameLoop();
+        }
+
+        function resetState() {
+            score = 0;
+            lives = 3;
+            combo = 0;
+            maxCombo = 0;
+            shieldTime = 0;
+            objects = [];
+            frameCount = 0;
+            player.x = 180;
+            updateUI();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            finalScore.textContent = score;
+            maxComboDisplay.textContent = maxCombo;
+            gameOverScreen.classList.remove('hidden');
+        }
+
+        function updateUI() {
+            scoreDisplay.textContent = score;
+            livesDisplay.textContent = lives;
+        }
+
+        // Спавн объектов
+        function spawnObject() {
+            // Шансы выпадения
+            let rand = Math.random();
+            let type = 'star';
+            if (rand > 0.85) type = 'shield'; // 15% шанс щита
+            else if (rand > 0.5) type = 'meteor'; // 35% шанс метеорита
+
+            let obj = {
+                x: Math.random() * (canvas.width - 30),
+                y: -30,
+                width: 30,
+                height: 30,
+                speed: 2 + Math.random() * 2 + (score / 100), // Ускорение со временем
+                type: type
+            };
+            objects.push(obj);
+        }
+
+        // Движение игрока
+        function movePlayer() {
+            if (player.moveLeft && player.x > 0) player.x -= player.speed;
+            if (player.moveRight && player.x < canvas.width - player.width) player.x += player.speed;
+        }
+
+        // Проверка столкновений (Условия)
+        function checkCollisions() {
+            for (let i = objects.length - 1; i >= 0; i--) {
+                let obj = objects[i];
+                
+                // Условие столкновения (AABB)
+                if (player.x < obj.x + obj.width &&
+                    player.x + player.width > obj.x &&
+                    player.y < obj.y + obj.height &&
+                    player.y + player.height > obj.y) {
+                    
+                    // --- ЭТАП 5: УСЛОВИЯ И ИЗМЕНЕНИЕ СОСТОЯНИЯ ---
+                    if (obj.type === 'star') {
+                        score += 10 * (1 + Math.floor(combo / 5)); // Комбо множитель
+                        combo++;
+                        if (combo > maxCombo) maxCombo = combo;
+                    } 
+                    else if (obj.type === 'meteor') {
+                        if (shieldTime > 0) {
+                            shieldTime = 0; // Щит поглощает удар
+                        } else {
+                            lives--;
+                            combo = 0; // Сброс комбо при ударе
+                            if (lives <= 0) {
+                                gameOver();
+                                return;
+                            }
+                        }
+                    }
+                    else if (obj.type === 'shield') {
+                        shieldTime = 180; // 3 секунды (при 60 fps)
+                    }
+                    
+                    objects.splice(i, 1); // Удаляем объект после столкновения
+                    updateUI();
                 }
-            });
-        });
-
-        // Пасхалка - эффект дождя при клике на логотип 5 раз
-        let clickCount = 0;
-        const logo = document.querySelector('.logo');
-        const rain = document.getElementById('rain');
-
-        logo.addEventListener('click', () => {
-            clickCount++;
-            if (clickCount === 5) {
-                rain.classList.add('active');
-                createRaindrops();
-                setTimeout(() => {
-                    rain.classList.remove('active');
-                    rain.innerHTML = '';
-                }, 5000);
-                clickCount = 0;
-            }
-        });
-
-        function createRaindrops() {
-            for (let i = 0; i < 50; i++) {
-                const drop = document.createElement('div');
-                drop.className = 'raindrop';
-                drop.style.left = Math.random() * 100 + '%';
-                drop.style.animationDuration = Math.random() * 1 + 0.5 + 's';
-                drop.style.animationDelay = Math.random() * 2 + 's';
-                rain.appendChild(drop);
             }
         }
 
-        // Анимация появления карточек при прокрутке
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.style.opacity = '1';
-                    entry.target.style.transform = 'translateY(0)';
-                }
+        // Отрисовка
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем игрока
+            ctx.fillStyle = shieldTime > 0 ? '#3498db' : '#66fcf1';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Рисуем объекты
+            objects.forEach(obj => {
+                if (obj.type === 'star') ctx.fillStyle = '#f1c40f';
+                else if (obj.type === 'meteor') ctx.fillStyle = '#e74c3c';
+                else if (obj.type === 'shield') ctx.fillStyle = '#3498db';
+                
+                ctx.fillRect(obj.x, obj.y, obj.width, obj.height);
+                obj.y += obj.speed;
             });
-        }, observerOptions);
 
-        document.querySelectorAll('.project-card, .about-card, .skill-card, .goal-card').forEach(card => {
-            card.style.opacity = '0';
-            card.style.transform = 'translateY(20px)';
-            card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
-            observer.observe(card);
-        });
+            // Удаляем объекты, ушедшие за экран
+            for (let i = objects.length - 1; i >= 0; i--) {
+                if (objects[i].y > canvas.height) {
+                    if (objects[i].type === 'star') combo = 0; // Промах по звезде сбрасывает комбо
+                    objects.splice(i, 1);
+                }
+            }
+        }
+
+        // Главный игровой цикл
+        function gameLoop() {
+            if (!gameRunning) return;
+
+            frameCount++;
+            if (frameCount % 40 === 0) spawnObject(); // Спавн каждые 40 кадров
+
+            if (shieldTime > 0) shieldTime--;
+
+            movePlayer();
+            checkCollisions();
+            draw();
+
+            requestAnimationFrame(gameLoop);
+        }
     </script>
 </body>
 </html>
